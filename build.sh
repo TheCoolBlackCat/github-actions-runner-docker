@@ -1,1 +1,1 @@
-docker build -f Dockerfile -t actions-runner:node .
+docker build -f Dockerfile -t actions-runner .
