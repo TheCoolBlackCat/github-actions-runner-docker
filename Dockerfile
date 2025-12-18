@@ -16,6 +16,23 @@ RUN apt-get update && \
       tar && \
     rm -rf /var/lib/apt/lists/*
 
+RUN useradd -m runner
+
+ENV VOLTA_HOME=/home/runner/.volta
+ENV PNPM_HOME=/home/runner/.local/share/pnpm
+ENV PATH="${PNPM_HOME}:${VOLTA_HOME}/bin:${PATH}"
+
+USER runner
+
+RUN curl -sSf https://get.volta.sh | bash && \
+    volta install node@24 && \
+    volta install pnpm@latest && \
+    node -v && \
+    npm -v && \
+    pnpm -v
+
+USER root
+
 WORKDIR /actions-runner
 
 RUN curl -L -o actions-runner.tar.gz https://github.com/actions/runner/releases/download/v${RUNNER_VERSION}/actions-runner-linux-${RUNNER_ARCH}-${RUNNER_VERSION}.tar.gz && \
@@ -23,7 +40,7 @@ RUN curl -L -o actions-runner.tar.gz https://github.com/actions/runner/releases/
     rm actions-runner.tar.gz && \
     ./bin/installdependencies.sh
 
-RUN useradd -m runner && chown -R runner:runner /actions-runner
+RUN chown -R runner:runner /actions-runner
 
 COPY entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh
