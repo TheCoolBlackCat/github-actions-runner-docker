@@ -14,6 +14,7 @@ RUN apt-get update && \
       libssl3 \
       libstdc++6 \
       tar \
+      # Cypress Dependencies
       libgtk-3-0t64 libgbm-dev libnotify-dev libnss3 libxss1 libasound2t64 libxtst6 xauth xvfb && \
     rm -rf /var/lib/apt/lists/*
 
