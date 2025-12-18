@@ -1,4 +1,4 @@
-FROM ubuntu:22.04
+FROM ubuntu:24.04
 
 ARG RUNNER_VERSION=2.330.0
 ARG RUNNER_ARCH=x64
@@ -8,12 +8,13 @@ RUN apt-get update && \
       ca-certificates \
       curl \
       jq \
-      libicu70 \
+      libicu74 \
       libkrb5-3 \
       zlib1g \
       libssl3 \
       libstdc++6 \
-      tar && \
+      tar \
+      libgtk-3-0t64 libgbm-dev libnotify-dev libnss3 libxss1 libasound2t64 libxtst6 xauth xvfb && \
     rm -rf /var/lib/apt/lists/*
 
 RUN useradd -m runner
@@ -26,10 +27,9 @@ USER runner
 
 RUN curl -sSf https://get.volta.sh | bash && \
     volta install node@24 && \
-    volta install pnpm@latest && \
+    volta install npx@latest && \
     node -v && \
-    npm -v && \
-    pnpm -v
+    npm -v
 
 USER root
 
