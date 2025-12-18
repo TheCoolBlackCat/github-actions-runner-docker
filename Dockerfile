@@ -8,14 +8,35 @@ RUN apt-get update && \
       ca-certificates \
       curl \
       jq \
+      gnupg \
       libicu74 \
       libkrb5-3 \
       zlib1g \
       libssl3 \
       libstdc++6 \
-      tar \
-      # Cypress Dependencies
-      libgtk-3-0t64 libgbm-dev libnotify-dev libnss3 libxss1 libasound2t64 libxtst6 xauth xvfb && \
+      tar && \
+    rm -rf /var/lib/apt/lists/*
+
+# Cypress Dependencies
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+    libgtk-3-0t64 \
+    libgbm-dev \
+    libnotify-dev \
+    libnss3 \
+    libxss1 \
+    libasound2t64 \
+    libxtst6 \
+    xauth \
+    xvfb && \
+    rm -rf /var/lib/apt/lists/*
+
+# Chrome for Cypress tests
+RUN curl -fsSL https://dl-ssl.google.com/linux/linux_signing_key.pub | gpg --dearmor -o /etc/apt/trusted.gpg.d/google-chrome.gpg && \
+    echo "deb [arch=amd64] http://dl.google.com/linux/chrome/deb/ stable main" > /etc/apt/sources.list.d/google-chrome.list && \
+    apt-get update && \
+    apt-get install -y --no-install-recommends google-chrome-stable && \
+    ln -sf /usr/bin/google-chrome-stable /usr/bin/google-chrome && \
     rm -rf /var/lib/apt/lists/*
 
 RUN useradd -m runner
@@ -31,6 +52,9 @@ RUN curl -sSf https://get.volta.sh | bash && \
     volta install npx@latest && \
     node -v && \
     npm -v
+
+RUN volta install pnpm && \
+    pnpm -v
 
 USER root
 
